@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Home{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block content %}
+<main>
+<section class="container hero">
+  <div class="hero-text">
+    <span class="pill">Sentiment analysis for restaurants</span>
+    <h1 class="hero-title">Find out what your customers are really saying.</h1>
+    <p class="hero-lead">Upload your restaurant reviews and get a clear report: how customers feel, what they complain about most, and what to fix first.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('upload') }}">Upload your reviews</a>
+      <a class="btn btn-secondary" href="{{ url_for('analyse') }}">Try a single review</a>
+    </div>
+    <p class="small muted">CSV or Excel · No account needed · Files deleted after your report</p>
+  </div>
+
+  <div class="preview-card" aria-label="Example of a report">
+    <div class="report-head" style="align-items:center">
+      <strong>Report preview</strong>
+      <span class="tiny muted">Example</span>
+    </div>
+    <div class="stack" style="gap:8px">
+      <span class="small muted">Overall sentiment</span>
+      <div class="stackbar" role="img" aria-label="Example: 64% positive, 12% neutral, 24% negative">
+        <div class="fill-positive" style="width:64%"></div>
+        <div class="fill-neutral" style="width:12%"></div>
+        <div class="fill-negative" style="width:24%"></div>
+      </div>
+      <div class="legend-inline"><span>Positive 64%</span><span>Neutral 12%</span><span>Negative 24%</span></div>
+    </div>
+    <div class="stack" style="gap:12px">
+      <span class="small muted">Top complaint themes</span>
+      <div class="bar-list" style="gap:10px">
+        <div class="bar-row"><span class="bar-label">Delivery</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div></div>
+        <div class="bar-row"><span class="bar-label">Service</span><div class="bar-track"><div class="bar-fill" style="width:55%"></div></div></div>
+        <div class="bar-row"><span class="bar-label">Price</span><div class="bar-track"><div class="bar-fill" style="width:34%"></div></div></div>
+      </div>
+    </div>
+    <div class="tip"><strong>Top suggestion:</strong> most complaints mention late delivery. Review delivery partner timing at peak hours.</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="container">
+    <h2 class="section-title">How it works</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <span class="step-num">Step 1</span>
+        <h3>Upload your file</h3>
+        <p>A CSV or Excel file with one review per row. A rating and date column are optional.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">Step 2</span>
+        <h3>We read every review</h3>
+        <p>Our trained model labels each review and groups complaints into themes like food, service and delivery.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">Step 3</span>
+        <h3>Get your report</h3>
+        <p>See charts and suggestions on screen, then download the full report as a PDF.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">What your report includes</h2>
+    <div class="features-grid">
+      <div class="feature">{{ icon("pie") }}<div><h3>Sentiment breakdown</h3><p>Share of positive, neutral and negative reviews.</p></div></div>
+      <div class="feature">{{ icon("bars") }}<div><h3>Complaint themes</h3><p>Food, service, delivery, price, ambience and cleanliness.</p></div></div>
+      <div class="feature">{{ icon("lines") }}<div><h3>Most used words</h3><p>Word clouds for happy and unhappy customers.</p></div></div>
+      <div class="feature">{{ icon("chat") }}<div><h3>Real review examples</h3><p>The strongest positive and negative comments.</p></div></div>
+      <div class="feature">{{ icon("trend") }}<div><h3>Trend over time</h3><p>Shown when your file has review dates.</p></div></div>
+      <div class="feature">{{ icon("bulb") }}<div><h3>Recommendations</h3><p>Practical next steps, ranked by impact.</p></div></div>
+    </div>
+  </div>
+</section>
+</main>
+{% endblock %}

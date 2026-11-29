@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Report: {{ report.filename }}{% endblock %}
+{% block content %}
+{% set r = report %}
+<main class="container page-main" style="gap:24px; padding-top:40px">
+
+  <div class="report-head">
+    <div class="stack" style="gap:8px">
+      <span class="small muted">Report for {{ r.filename }} · generated {{ r.generated_at }}</span>
+      <h1 class="page-title">Review report</h1>
+    </div>
+    <div class="actions" style="gap:10px">
+      <a class="btn btn-secondary" href="{{ url_for('upload') }}">New report</a>
+      <a class="btn btn-primary" href="{{ url_for('report_pdf', report_id=report_id) }}">{{ icon("download", 18, "#FFFFFF") }} Download PDF</a>
+    </div>
+  </div>
+
+  <p class="notice notice-info">This report is kept for 24 hours. Download the PDF to keep a copy.{% if r.skipped %} {{ r.skipped|thousands }} rows without review text were skipped.{% endif %}{% if r.truncated %} {{ r.truncated|thousands }} reviews over the limit were not analysed.{% endif %}</p>
+
+  <div class="kpi-grid">
+    <div class="kpi"><span class="small muted">Reviews analysed</span><span class="kpi-value">{{ r.analysed|thousands }}</span><span class="tiny muted">from {{ r.total_rows|thousands }} rows</span></div>
+    <div class="kpi"><span class="small muted">Positive</span><span class="kpi-value text-positive">{{ r.pct.positive }}%</span><span class="tiny muted">{{ r.counts.positive|thousands }} reviews</span></div>
+    <div class="kpi"><span class="small muted">Negative</span><span class="kpi-value text-negative">{{ r.pct.negative }}%</span><span class="tiny muted">{{ r.counts.negative|thousands }} reviews</span></div>
+    <div class="kpi"><span class="small muted">Average rating</span>
+      {% if r.avg_rating is not none %}
+      <span class="kpi-value">{{ r.avg_rating }} <small>/ 5</small></span><span class="tiny muted">from {{ r.rated_reviews|thousands }} rated reviews</span>
+      {% else %}
+      <span class="kpi-value">–</span><span class="tiny muted">No rating column selected</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row">
+    <section class="card stack-lg grow-1">
+      <h2 class="card-title">Sentiment breakdown</h2>
+      <div class="donut-wrap">
+        <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="{{ r.pct.positive }}% positive, {{ r.pct.neutral }}% neutral, {{ r.pct.negative }}% negative">
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#F4F5F3" stroke-width="22"></circle>
+          <g transform="rotate(-90 80 80)">
+            <circle cx="80" cy="80" r="60" fill="none" stroke="#1D6B70" stroke-width="22" stroke-dasharray="{{ r.donut.positive[0] }} 377" stroke-dashoffset="{{ r.donut.positive[1] }}"></circle>
+            <circle cx="80" cy="80" r="60" fill="none" stroke="#B8BEBA" stroke-width="22" stroke-dasharray="{{ r.donut.neutral[0] }} 377" stroke-dashoffset="{{ r.donut.neutral[1] }}"></circle>
+            <circle cx="80" cy="80" r="60" fill="none" stroke="#E8873A" stroke-width="22" stroke-dasharray="{{ r.donut.negative[0] }} 377" stroke-dashoffset="{{ r.donut.negative[1] }}"></circle>
+          </g>
+          <text x="80" y="78" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="26" font-weight="700" fill="#1C1F1E">{{ r.pct.positive }}%</text>
+          <text x="80" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#5A615E">positive</text>
+        </svg>
+        <div class="legend">
+          <span><i class="swatch fill-positive"></i>Positive · {{ r.counts.positive|thousands }}</span>
+          <span><i class="swatch fill-neutral"></i>Neutral · {{ r.counts.neutral|thousands }}</span>
+          <span><i class="swatch fill-negative"></i>Negative · {{ r.counts.negative|thousands }}</span>
+        </div>
+      </div>
+      {% if r.strengths %}
+      <p class="small muted">Happy customers mostly mention {{ r.strengths|map(attribute='name')|map('lower')|join(', ') }}.</p>
+      {% endif %}
+    </section>
+
+    <section class="card stack-lg grow-2">
+      <div class="stack" style="gap:4px">
+        <h2 class="card-title">What negative reviews are about</h2>
+        <span class="card-sub">Share of the {{ r.negative_total|thousands }} negative reviews that mention each theme</span>
+      </div>
+      {% if r.negative_total %}
+      <div class="bar-list">
+        {% for t in r.themes %}
+        <div class="bar-row"><span class="bar-label">{{ t.name }}</span><div class="bar-track"><div class="bar-fill" style="width:{{ t.pct }}%"></div></div><span class="bar-value">{{ t.pct }}%</span></div>
+        {% endfor %}
+      </div>
+      <span class="tiny muted">A review can mention more than one theme.</span>
+      {% else %}
+      <p class="muted">No negative reviews were found in this file.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {% if r.trend %}
+  <section class="card stack-lg">
+    <div class="report-head">
+      <div class="stack" style="gap:4px">
+        <h2 class="card-title">Sentiment over time</h2>
+        <span class="card-sub">Share of reviews in each period</span>
+      </div>
+      <div class="trend-legend"><span><i class="swatch fill-positive"></i>Positive</span><span><i class="swatch fill-negative"></i>Negative</span></div>
+    </div>
+    <div class="trend-chart" style="grid-template-columns: repeat({{ r.trend|length }}, minmax(0, 1fr))" role="img" aria-label="Bar chart of positive and negative share per period">
+      {% for p in r.trend %}
+      <div class="trend-col" title="{{ p.label }}: {{ p.positive }}% positive, {{ p.negative }}% negative ({{ p.n }} reviews)">
+        <div class="trend-bar fill-positive" style="height:{{ p.positive }}%"></div>
+        <div class="trend-bar fill-negative" style="height:{{ p.negative }}%"></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="trend-labels" style="grid-template-columns: repeat({{ r.trend|length }}, minmax(0, 1fr))">
+      {% for p in r.trend %}<span>{{ p.label }}</span>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if r.branches %}
+  <section class="card stack-lg">
+    <div class="stack" style="gap:4px">
+      <h2 class="card-title">By branch</h2>
+      <span class="card-sub">Branches with at least 5 reviews, most negative first</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Branch</th><th scope="col" class="num">Reviews</th><th scope="col" class="num">Positive</th><th scope="col" class="num">Negative</th><th scope="col" class="num">Avg rating</th></tr></thead>
+        <tbody>
+        {% for b in r.branches %}
+        <tr><td>{{ b.name }}</td><td class="num">{{ b.n|thousands }}</td><td class="num">{{ b.positive }}%</td><td class="num">{{ b.negative }}%</td><td class="num">{{ b.avg_rating if b.avg_rating is not none else "–" }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="row">
+    <section class="card stack half">
+      <h2 class="card-title">Words happy customers use</h2>
+      {% if r.words_positive %}
+      <div class="cloud cloud-positive">{% for w in r.words_positive %}<span style="font-size:{{ w.size }}px" title="{{ w.count }} reviews">{{ w.word }}</span>{% endfor %}</div>
+      {% else %}<p class="muted">Not enough positive reviews.</p>{% endif %}
+    </section>
+    <section class="card stack half">
+      <h2 class="card-title">Words unhappy customers use</h2>
+      {% if r.words_negative %}
+      <div class="cloud cloud-negative">{% for w in r.words_negative %}<span style="font-size:{{ w.size }}px" title="{{ w.count }} reviews">{{ w.word }}</span>{% endfor %}</div>
+      {% else %}<p class="muted">Not enough negative reviews.</p>{% endif %}
+    </section>
+  </div>
+
+  <section class="card stack-lg">
+    <h2 class="card-title">Example reviews</h2>
+    <div class="examples-grid">
+      <div class="stack" style="gap:12px">
+        <span class="small text-negative" style="font-weight:600">Most negative</span>
+        {% for e in r.examples_negative %}
+        <blockquote class="quote quote-negative">“{{ e.text }}”<div class="quote-meta">{% if e.themes %}{{ e.themes|join(' · ') }} · {% endif %}{{ e.confidence }}% confident</div></blockquote>
+        {% else %}<p class="muted small">No negative reviews.</p>{% endfor %}
+      </div>
+      <div class="stack" style="gap:12px">
+        <span class="small text-positive" style="font-weight:600">Most positive</span>
+        {% for e in r.examples_positive %}
+        <blockquote class="quote quote-positive">“{{ e.text }}”<div class="quote-meta">{% if e.themes %}{{ e.themes|join(' · ') }} · {% endif %}{{ e.confidence }}% confident</div></blockquote>
+        {% else %}<p class="muted small">No positive reviews.</p>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="fix">
+    <h2>What to fix first</h2>
+    {% if r.gemini_error %}
+    <p class="notice notice-warn">{{ r.gemini_error }} Showing standard template suggestions instead.</p>
+    {% elif r.recommendations_source == 'gemini' %}
+    <p class="notice notice-info">Suggestions below were written by Gemini from this upload’s review data.</p>
+    {% endif %}
+    <ol class="rec-list">
+      {% for rec in r.recommendations %}
+      <li><span class="rec-num">{{ loop.index }}</span><div class="rec-body"><strong>{{ rec.title }}</strong><span>{{ rec.text }}</span></div></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <p class="tiny muted">Predictions by {{ r.model_name }}{% if not r.demo_mode %}, trained on Zomato Bangalore reviews{% endif %}. Results are most reliable for English reviews.{% if r.recommendations_source == 'gemini' %} “What to fix first” tailored with Gemini from this upload.{% endif %}</p>
+</main>
+{% endblock %}

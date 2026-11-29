@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review report: {{ report.filename }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm; @bottom-center { content: "ReviewLens report · page " counter(page) " of " counter(pages); font-size: 9pt; color: #5A615E; font-family: "DejaVu Sans", Arial, sans-serif; } }
+  body { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; color: #1C1F1E; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; }
+  h2 { font-size: 13pt; margin: 18pt 0 8pt; padding-bottom: 4pt; border-bottom: 1px solid #E3E5E2; }
+  .meta { color: #5A615E; font-size: 9.5pt; }
+  .kpis { width: 100%; border-collapse: separate; border-spacing: 6pt 0; margin: 12pt -6pt 0; }
+  .kpis td { border: 1px solid #E3E5E2; border-radius: 6pt; padding: 8pt 10pt; width: 25%; vertical-align: top; }
+  .kpis .label { font-size: 9pt; color: #5A615E; display: block; }
+  .kpis .value { font-size: 18pt; font-weight: bold; display: block; }
+  .pos { color: #1D6B70; } .neg { color: #A8461A; }
+  .bars { width: 100%; border-collapse: collapse; }
+  .bars td { padding: 3pt 0; vertical-align: middle; }
+  .bars .name { width: 28%; }
+  .bars .val { width: 12%; text-align: right; font-weight: bold; }
+  .track { background: #F4F5F3; height: 9pt; border-radius: 5pt; }
+  .fill { height: 9pt; border-radius: 5pt; background: #E8873A; }
+  .fill.p { background: #1D6B70; } .fill.n { background: #B8BEBA; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  table.data th { background: #F4F5F3; text-align: left; padding: 5pt 6pt; }
+  table.data td { padding: 5pt 6pt; border-top: 1px solid #E3E5E2; }
+  table.data .num { text-align: right; }
+  .words span { display: inline-block; margin: 0 8pt 4pt 0; font-weight: bold; }
+  .quote { padding: 7pt 9pt; border-radius: 5pt; margin: 0 0 6pt; page-break-inside: avoid; }
+  .quote.neg { background: #FDF3EC; color: #1C1F1E; } .quote.pos { background: #E3F0F0; color: #1C1F1E; }
+  .quote small { display: block; color: #5A615E; margin-top: 3pt; }
+  .rec { padding: 8pt 10pt; border: 1px solid #E3E5E2; border-radius: 6pt; margin-bottom: 6pt; page-break-inside: avoid; }
+  .rec b { display: block; margin-bottom: 2pt; }
+  .two { width: 100%; border-collapse: collapse; } .two td { width: 50%; vertical-align: top; padding-right: 10pt; }
+  .print-note { background: #FDF0DC; padding: 10px 14px; margin-bottom: 16px; font-family: Arial, sans-serif; }
+  @media screen { body { max-width: 800px; margin: 24px auto; padding: 0 16px; } }
+  @media print { .print-note { display: none; } }
+</style>
+</head>
+<body>
+{% set r = report %}
+{% if printable %}
+<div class="print-note">PDF export isn’t available on this computer, so this print view opened instead. Use your browser’s Print → Save as PDF. (Running in Docker enables direct PDF download.)</div>
+<script>window.addEventListener("load", function () { window.print(); });</script>
+{% endif %}
+
+<h1>Review report</h1>
+<div class="meta">{{ r.filename }} · generated {{ r.generated_at }} · {{ r.model_name }}</div>
+
+<table class="kpis"><tr>
+  <td><span class="label">Reviews analysed</span><span class="value">{{ r.analysed|thousands }}</span></td>
+  <td><span class="label">Positive</span><span class="value pos">{{ r.pct.positive }}%</span></td>
+  <td><span class="label">Negative</span><span class="value neg">{{ r.pct.negative }}%</span></td>
+  <td><span class="label">Average rating</span><span class="value">{% if r.avg_rating is not none %}{{ r.avg_rating }} / 5{% else %}–{% endif %}</span></td>
+</tr></table>
+
+<h2>Sentiment breakdown</h2>
+<table class="bars">
+  <tr><td class="name">Positive ({{ r.counts.positive|thousands }})</td><td><div class="track"><div class="fill p" style="width:{{ r.pct.positive }}%"></div></div></td><td class="val">{{ r.pct.positive }}%</td></tr>
+  <tr><td class="name">Neutral ({{ r.counts.neutral|thousands }})</td><td><div class="track"><div class="fill n" style="width:{{ r.pct.neutral }}%"></div></div></td><td class="val">{{ r.pct.neutral }}%</td></tr>
+  <tr><td class="name">Negative ({{ r.counts.negative|thousands }})</td><td><div class="track"><div class="fill" style="width:{{ r.pct.negative }}%"></div></div></td><td class="val">{{ r.pct.negative }}%</td></tr>
+</table>
+
+<h2>What negative reviews are about</h2>
+{% if r.negative_total %}
+<p class="meta">Share of the {{ r.negative_total|thousands }} negative reviews mentioning each theme. A review can mention more than one.</p>
+<table class="bars">
+  {% for t in r.themes %}
+  <tr><td class="name">{{ t.name }}</td><td><div class="track"><div class="fill" style="width:{{ t.pct }}%"></div></div></td><td class="val">{{ t.pct }}%</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p>No negative reviews were found.</p>{% endif %}
+
+<h2>What to fix first</h2>
+{% for rec in r.recommendations %}
+<div class="rec"><b>{{ loop.index }}. {{ rec.title }}</b>{{ rec.text }}</div>
+{% endfor %}
+
+{% if r.trend %}
+<h2>Sentiment over time</h2>
+<table class="data">
+  <tr><th>Period</th><th class="num">Reviews</th><th class="num">Positive</th><th class="num">Negative</th></tr>
+  {% for p in r.trend %}<tr><td>{{ p.label }}</td><td class="num">{{ p.n|thousands }}</td><td class="num">{{ p.positive }}%</td><td class="num">{{ p.negative }}%</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+{% if r.branches %}
+<h2>By branch</h2>
+<table class="data">
+  <tr><th>Branch</th><th class="num">Reviews</th><th class="num">Positive</th><th class="num">Negative</th><th class="num">Avg rating</th></tr>
+  {% for b in r.branches %}<tr><td>{{ b.name }}</td><td class="num">{{ b.n|thousands }}</td><td class="num">{{ b.positive }}%</td><td class="num">{{ b.negative }}%</td><td class="num">{{ b.avg_rating if b.avg_rating is not none else "–" }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Most used words</h2>
+<table class="two"><tr>
+  <td><p class="meta">Happy customers</p><div class="words pos">{% for w in r.words_positive %}<span style="font-size:{{ (w.size * 0.55)|round(1) }}pt">{{ w.word }}</span>{% endfor %}</div></td>
+  <td><p class="meta">Unhappy customers</p><div class="words neg">{% for w in r.words_negative %}<span style="font-size:{{ (w.size * 0.55)|round(1) }}pt">{{ w.word }}</span>{% endfor %}</div></td>
+</tr></table>
+
+<h2>Example reviews</h2>
+<table class="two"><tr>
+  <td><p class="meta">Most negative</p>{% for e in r.examples_negative %}<div class="quote neg">“{{ e.text }}”<small>{% if e.themes %}{{ e.themes|join(', ') }} · {% endif %}{{ e.confidence }}% confident</small></div>{% endfor %}</td>
+  <td><p class="meta">Most positive</p>{% for e in r.examples_positive %}<div class="quote pos">“{{ e.text }}”<small>{% if e.themes %}{{ e.themes|join(', ') }} · {% endif %}{{ e.confidence }}% confident</small></div>{% endfor %}</td>
+</tr></table>
+
+<p class="meta" style="margin-top:18pt">{% if r.skipped %}{{ r.skipped|thousands }} rows without review text were skipped. {% endif %}{% if r.truncated %}{{ r.truncated|thousands }} reviews over the limit were not analysed. {% endif %}Results are most reliable for English reviews.</p>
+</body>
+</html>

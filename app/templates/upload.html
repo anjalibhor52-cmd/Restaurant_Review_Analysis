@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Upload reviews{% endblock %}
+{% block content %}
+<main class="container-narrow page-main">
+  <div class="page-head">
+    <h1 class="page-title">Create a review report</h1>
+    <p class="page-lead">Upload a file of your restaurant’s reviews. It takes about a minute for a few thousand reviews.</p>
+  </div>
+
+  <ol class="progress" aria-label="Progress">
+    <li class="current" aria-current="step"><span>1</span><span>Upload file</span></li>
+    <li><span>2</span><span>Match columns</span></li>
+    <li><span>3</span><span>View report</span></li>
+  </ol>
+
+  {% if error %}
+  <div class="notice notice-error" role="alert">{{ icon("info", 20, "#8A3612") }}<span>{{ error }}</span></div>
+  {% endif %}
+
+  <form class="card stack-lg" action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data" data-loading="Reading file…">
+    <h2 class="card-title">1. Upload your file</h2>
+    <label class="dropzone" data-dropzone>
+      {{ icon("upload", 40, "#1D6B70", 1.8) }}
+      <span class="dropzone-title">Drag your file here, or <span>browse</span></span>
+      <span class="small muted" data-file-label>.csv or .xlsx · up to {{ max_mb }} MB or {{ max_reviews|thousands }} reviews</span>
+      <input type="file" name="file" accept=".csv,.xlsx" required aria-label="Review file (.csv or .xlsx)">
+    </label>
+    <p class="small muted">Not sure about the format? <a href="{{ url_for('static', filename='samples/sample_template.csv') }}" download>Download the sample template</a> or <a href="{{ url_for('static', filename='samples/sample_reviews.csv') }}" download>a sample file with 40 reviews</a> to try. Only a review text column is required.</p>
+    <div class="form-footer">
+      <a href="{{ url_for('index') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit" data-upload-submit><span class="spinner" aria-hidden="true"></span><span data-btn-text>Continue</span></button>
+    </div>
+  </form>
+
+  <p class="privacy">{{ icon("lock", 18, "#5A615E") }} Your file is processed privately and deleted as soon as the report is ready.</p>
+</main>
+{% endblock %}

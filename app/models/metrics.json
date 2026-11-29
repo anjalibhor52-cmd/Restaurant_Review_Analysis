@@ -1,0 +1,89 @@
+{
+  "trained_at": "2026-10-24T23:00:34",
+  "best_model": "Naive Bayes",
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "n_train": 94,
+  "n_test": 24,
+  "label_counts": {
+    "positive": 56,
+    "negative": 42,
+    "neutral": 20
+  },
+  "models": [
+    {
+      "name": "Naive Bayes",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "auc": 1.0,
+      "train_seconds": 0.02114558219909668,
+      "train_rows": 94
+    },
+    {
+      "name": "Logistic Regression",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "auc": 1.0,
+      "train_seconds": 0.041747093200683594,
+      "train_rows": 94
+    },
+    {
+      "name": "SVM",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "auc": 1.0,
+      "train_seconds": 0.10276508331298828,
+      "train_rows": 94
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "auc": 1.0,
+      "train_seconds": 1.1286020278930664,
+      "train_rows": 94
+    }
+  ],
+  "cv": {
+    "mean": 1.0,
+    "std": 0.0,
+    "folds": 3
+  },
+  "confusion_matrix": {
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "matrix": [
+      [
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        11
+      ]
+    ]
+  },
+  "vader_baseline_accuracy": 0.8050847457627118,
+  "notes": "Random Forest was trained on 94 reviews with 10,000 TF-IDF features to keep training time reasonable. VADER alone scores 0.805 accuracy on the same labels, for comparison."
+}

@@ -1,0 +1,45 @@
+{
+  "k": 4,
+  "clusters": [
+    {
+      "id": 1,
+      "name": "Mid-range, highly rated",
+      "n": 70,
+      "avg_cost": 641,
+      "avg_rating": 3.86,
+      "avg_votes": 1655,
+      "online_pct": 39,
+      "booking_pct": 100
+    },
+    {
+      "id": 3,
+      "name": "Mid-range, highly rated (2)",
+      "n": 79,
+      "avg_cost": 668,
+      "avg_rating": 3.81,
+      "avg_votes": 1758,
+      "online_pct": 53,
+      "booking_pct": 0
+    },
+    {
+      "id": 2,
+      "name": "Mid-range, lower rated",
+      "n": 19,
+      "avg_cost": 900,
+      "avg_rating": 3.31,
+      "avg_votes": 151,
+      "online_pct": 26,
+      "booking_pct": 47
+    },
+    {
+      "id": 0,
+      "name": "Premium, lower rated",
+      "n": 54,
+      "avg_cost": 1896,
+      "avg_rating": 3.61,
+      "avg_votes": 1676,
+      "online_pct": 72,
+      "booking_pct": 67
+    }
+  ]
+}

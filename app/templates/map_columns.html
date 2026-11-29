@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Match columns{% endblock %}
+{% macro column_select(name, label, required=False) %}
+<div class="field">
+  <label for="col-{{ name }}">{{ label }} {% if required %}<span class="req">(required)</span>{% else %}<span class="opt">(optional)</span>{% endif %}</label>
+  <select id="col-{{ name }}" name="{{ name }}" {% if required %}required{% endif %}>
+    {% if not required %}<option value="">None</option>{% endif %}
+    {% for col in columns %}
+    <option value="{{ col }}" {% if mapping[name] == col %}selected{% endif %}>{{ col }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+{% block content %}
+<main class="container-narrow page-main">
+  <div class="page-head">
+    <h1 class="page-title">Create a review report</h1>
+    <p class="page-lead">Check that we picked the right columns, then generate your report.</p>
+  </div>
+
+  <ol class="progress" aria-label="Progress">
+    <li class="done"><span>1</span><span>Upload file</span></li>
+    <li class="current" aria-current="step"><span>2</span><span>Match columns</span></li>
+    <li><span>3</span><span>View report</span></li>
+  </ol>
+
+  <div class="file-pill card" style="padding:14px 16px">
+    <div class="file-pill-info">
+      {{ icon("file", 22) }}
+      <div class="stack" style="gap:0">
+        <span class="file-pill-name">{{ filename }}</span>
+        <span class="tiny muted">{{ rows|thousands }} rows · {{ columns|length }} columns · {{ size_kb|thousands }} KB</span>
+      </div>
+    </div>
+    <a class="btn btn-secondary btn-small" href="{{ url_for('upload') }}">Replace file</a>
+  </div>
+
+  <form class="card stack-lg" action="{{ url_for('create_report', upload_id=upload_id) }}" method="post" data-loading="Analysing reviews…">
+    <div class="stack" style="gap:6px">
+      <h2 class="card-title">2. Match your columns</h2>
+      <p class="muted">We guessed these from your column names. Change any that look wrong.</p>
+    </div>
+
+    <div class="fields">
+      {{ column_select("text", "Review text", True) }}
+      {{ column_select("rating", "Star rating") }}
+      {{ column_select("date", "Review date") }}
+      {{ column_select("branch", "Branch / location") }}
+    </div>
+
+    <div class="stack" style="gap:10px">
+      <span class="small" style="font-weight:600">Preview of your file (first {{ preview|length }} rows)</span>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>{% for col in columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for row in preview %}
+            <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if empty_text or rows > max_reviews %}
+    <div class="notice notice-warn">{{ icon("info", 20, "#6B3F08") }}
+      <span>
+        {% if empty_text %}{{ empty_text|thousands }} rows have no review text in “{{ mapping.text }}” and will be skipped. {% endif %}
+        {% if rows > max_reviews %}Only the first {{ max_reviews|thousands }} reviews will be analysed. {% endif %}
+        Reviews in languages other than English may be less accurate.
+      </span>
+    </div>
+    {% else %}
+    <div class="notice notice-warn">{{ icon("info", 20, "#6B3F08") }}<span>Reviews in languages other than English may be less accurate.</span></div>
+    {% endif %}
+
+    <div class="form-footer">
+      <a href="{{ url_for('upload') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit"><span class="spinner" aria-hidden="true"></span><span data-btn-text>Generate report</span></button>
+    </div>
+  </form>
+
+  <p class="privacy">{{ icon("lock", 18, "#5A615E") }} Your file is processed privately and deleted as soon as the report is ready.</p>
+</main>
+{% endblock %}

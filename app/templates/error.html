@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<main class="container-narrow page-main">
+  <section class="card stack-lg">
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-lead">{{ message }}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('upload') }}">Upload reviews</a>
+      <a class="btn btn-secondary" href="{{ url_for('index') }}">Go to home</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

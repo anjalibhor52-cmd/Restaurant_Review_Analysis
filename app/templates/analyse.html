@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Analyse a review{% endblock %}
+{% block content %}
+<main class="container page-main">
+  <div class="page-head">
+    <h1 class="page-title">Analyse a single review</h1>
+    <p class="page-lead">Paste any customer review to see what the model thinks, instantly.</p>
+  </div>
+
+  <div class="analyser">
+    <form class="card stack" action="{{ url_for('analyse') }}#result" method="post">
+      <label for="review" style="font-weight:600">Review text</label>
+      <textarea id="review" name="review" rows="7" maxlength="5000" required placeholder="Paste a customer review here">{{ text }}</textarea>
+      {% if error %}<div class="notice notice-error" role="alert">{{ icon("info", 20, "#8A3612") }}<span>{{ error }}</span></div>{% endif %}
+      <div class="chips">
+        <span class="small muted">Try an example:</span>
+        {% for name, example in examples.items() %}
+        <button type="button" class="chip-btn" data-example="{{ example }}">{{ name }}</button>
+        {% endfor %}
+      </div>
+      <div class="form-footer">
+        <button type="button" class="btn btn-ghost" data-clear>Clear</button>
+        <button type="submit" class="btn btn-primary">Analyse review</button>
+      </div>
+    </form>
+
+    <section id="result" class="card stack-lg result" aria-label="Result" aria-live="polite">
+      {% if result %}
+      {% set label = result.label %}
+      <div class="result-head">
+        <strong>Result</strong>
+        <span class="badge badge-{{ label }}">
+          {% if label == "negative" %}{{ icon("sad", 18, "#A8461A") }}{% elif label == "positive" %}{{ icon("happy", 18, "#134B4F") }}{% else %}{{ icon("meh", 18, "#1C1F1E") }}{% endif %}
+          {{ label|capitalize }}
+        </span>
+      </div>
+
+      <div class="stack" style="gap:8px">
+        <div class="report-head small" style="align-items:center"><span class="muted">Model confidence</span><strong>{{ result.confidence_pct }}%</strong></div>
+        <div class="bar-track" style="height:12px"><div class="bar-fill {{ 'positive' if label == 'positive' }}" style="width:{{ result.confidence_pct }}%{% if label == 'neutral' %};background:#B8BEBA{% endif %}"></div></div>
+      </div>
+
+      <div class="score-grid">
+        <div class="score"><span class="tiny muted">VADER score</span><span class="score-value">{{ "%+.2f"|format(result.vader) }}</span><span class="tiny muted">range −1 to +1</span></div>
+        <div class="score"><span class="tiny muted">TextBlob polarity</span><span class="score-value">{{ "%+.2f"|format(result.textblob) }}</span><span class="tiny muted">range −1 to +1</span></div>
+      </div>
+
+      <div class="stack" style="gap:10px">
+        <span class="small muted">Themes found</span>
+        <div class="chips">
+          {% for t in result.themes %}<span class="tag">{{ t }}</span>{% else %}<span class="small muted">No specific theme found.</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="stack" style="gap:10px">
+        <span class="small muted">Key words</span>
+        <p class="highlighted">{% for p in result.highlight %}{% if p.kind %}<mark class="{{ p.kind }}">{{ p.text }}</mark>{% else %}{{ p.text }}{% endif %}{% endfor %}</p>
+      </div>
+
+      <p class="tiny muted">Cleaned text the model saw: “{{ result.cleaned or '(empty)' }}”</p>
+      {% else %}
+      <div class="empty-result">
+        <strong style="color:#1C1F1E">Result</strong>
+        <p>Paste a review and select <strong>Analyse review</strong>. You'll see the predicted sentiment, how confident the model is, and the words that drove it.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="card cta-band">
+    <div>
+      <h2 class="card-title">Have hundreds of reviews?</h2>
+      <p class="muted">Upload them all at once and get a full report with themes, trends and recommendations.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('upload') }}">Upload a file</a>
+  </section>
+</main>
+{% endblock %}

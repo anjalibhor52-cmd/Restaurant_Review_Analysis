@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Model & insights{% endblock %}
+{% block content %}
+<main class="container page-main">
+  <div class="page-head">
+    <h1 class="page-title">Model and dataset insights</h1>
+    <p class="page-lead">How the sentiment model was trained on the Zomato Bangalore dataset, how the four classifiers compare, and what the data says about restaurant ratings.</p>
+  </div>
+
+  {% if not metrics %}
+  <section class="card stack">
+    <h2 class="card-title">No training results yet</h2>
+    <p class="muted">Add <code>app/models/metrics.json</code> (and optional chart PNGs under <code>app/static/images/eda/</code>) to show training results on this page.</p>
+  </section>
+  {% else %}
+  <div class="kpi-grid">
+    <div class="kpi"><span class="small muted">Best model</span><span class="kpi-value" style="font-size:26px">{{ metrics.best_model }}</span><span class="tiny muted">chosen by macro F1-score</span></div>
+    <div class="kpi"><span class="small muted">Reviews used</span><span class="kpi-value">{{ (metrics.n_train + metrics.n_test)|thousands }}</span><span class="tiny muted">{{ metrics.n_train|thousands }} train · {{ metrics.n_test|thousands }} test (80:20)</span></div>
+    {% set best = metrics.models|selectattr("name", "equalto", metrics.best_model)|first %}
+    <div class="kpi"><span class="small muted">Test accuracy</span><span class="kpi-value text-positive">{{ "%.1f"|format(best.accuracy * 100) }}%</span><span class="tiny muted">macro F1 {{ "%.3f"|format(best.f1) }}</span></div>
+    {% if metrics.cv %}
+    <div class="kpi"><span class="small muted">Cross-validation</span><span class="kpi-value">{{ "%.3f"|format(metrics.cv.mean) }}</span><span class="tiny muted">macro F1, {{ metrics.cv.folds }}-fold, ± {{ "%.3f"|format(metrics.cv.std) }}</span></div>
+    {% endif %}
+  </div>
+
+  <section class="card stack-lg">
+    <div class="stack" style="gap:4px">
+      <h2 class="card-title">Classifier comparison</h2>
+      <span class="card-sub">All four models tested on the same {{ metrics.n_test|thousands }} reviews. Precision, recall and F1 are macro averages across {{ metrics.labels|join(', ') }}.</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Model</th><th scope="col" class="num">Accuracy</th><th scope="col" class="num">Precision</th><th scope="col" class="num">Recall</th><th scope="col" class="num">F1-score</th><th scope="col" class="num">AUC-ROC</th><th scope="col" class="num">Training time</th></tr></thead>
+        <tbody>
+        {% for m in metrics.models %}
+        <tr class="{{ 'best' if m.name == metrics.best_model }}"><td>{{ m.name }}</td><td class="num">{{ "%.3f"|format(m.accuracy) }}</td><td class="num">{{ "%.3f"|format(m.precision) }}</td><td class="num">{{ "%.3f"|format(m.recall) }}</td><td class="num">{{ "%.3f"|format(m.f1) }}</td><td class="num">{{ "%.3f"|format(m.auc) if m.auc is not none else "–" }}</td><td class="num">{{ "%.1f"|format(m.train_seconds) }} s</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if metrics.notes %}<p class="tiny muted">{{ metrics.notes }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if charts %}
+  <div class="chart-grid">
+    {% for file, title, caption in charts %}
+    <figure class="card stack chart-card" style="margin:0">
+      <div class="stack" style="gap:4px"><h2 class="card-title">{{ title }}</h2><figcaption class="card-sub">{{ caption }}</figcaption></div>
+      <img src="{{ url_for('static', filename='images/eda/' + file) }}" alt="{{ title }} chart" loading="lazy">
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if clusters %}
+  <section class="card stack-lg">
+    <div class="stack" style="gap:4px">
+      <h2 class="card-title">Restaurant groups (K-Means, k = {{ clusters.k }})</h2>
+      <span class="card-sub">Restaurants grouped by cost, rating, votes, online ordering and table booking</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Group</th><th scope="col" class="num">Restaurants</th><th scope="col" class="num">Avg cost for two</th><th scope="col" class="num">Avg rating</th><th scope="col" class="num">Avg votes</th><th scope="col" class="num">Online order</th><th scope="col" class="num">Table booking</th></tr></thead>
+        <tbody>
+        {% for c in clusters.clusters %}
+        <tr><td>{{ c.name }}</td><td class="num">{{ c.n|thousands }}</td><td class="num">₹{{ c.avg_cost|thousands }}</td><td class="num">{{ c.avg_rating }}</td><td class="num">{{ c.avg_votes|thousands }}</td><td class="num">{{ c.online_pct }}%</td><td class="num">{{ c.booking_pct }}%</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    image: reviewlens
+    container_name: reviewlens
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      MAX_REVIEWS: ${MAX_REVIEWS:-20000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+    restart: unless-stopped

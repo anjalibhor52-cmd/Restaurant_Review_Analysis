@@ -1,0 +1,21 @@
+{# Inline stroke icons. Usage: {% from "_icons.html" import icon %} {{ icon("upload") }} #}
+{% macro icon(name, size=24, color="#1D6B70", width=2) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="{{ color }}" stroke-width="{{ width }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "logo" -%}<circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path><path d="M8 11h6"></path>
+{%- elif name == "pie" -%}<path d="M21 12A9 9 0 1 1 12 3v9z"></path>
+{%- elif name == "bars" -%}<path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path>
+{%- elif name == "lines" -%}<path d="M4 6h10"></path><path d="M4 12h16"></path><path d="M4 18h7"></path>
+{%- elif name == "chat" -%}<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+{%- elif name == "trend" -%}<path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path>
+{%- elif name == "bulb" -%}<path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"></path>
+{%- elif name == "upload" -%}<path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"></path>
+{%- elif name == "download" -%}<path d="M12 4v12"></path><path d="M7 11l5 5 5-5"></path><path d="M5 20h14"></path>
+{%- elif name == "file" -%}<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M9 15l2 2 4-4"></path>
+{%- elif name == "info" -%}<circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16h.01"></path>
+{%- elif name == "lock" -%}<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+{%- elif name == "sad" -%}<circle cx="12" cy="12" r="9"></circle><path d="M8 16s1.5-2 4-2 4 2 4 2"></path><path d="M9 9h.01"></path><path d="M15 9h.01"></path>
+{%- elif name == "happy" -%}<circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><path d="M9 9h.01"></path><path d="M15 9h.01"></path>
+{%- elif name == "meh" -%}<circle cx="12" cy="12" r="9"></circle><path d="M8 15h8"></path><path d="M9 9h.01"></path><path d="M15 9h.01"></path>
+{%- endif -%}
+</svg>
+{%- endmacro %}
